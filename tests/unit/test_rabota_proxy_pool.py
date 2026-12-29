@@ -1092,6 +1092,10 @@ async def test_challenged_proxy_requires_reachable_challenge_assets(monkeypatch)
         "app.crawlers.adapters.rabota_md.proxy_pool.AwsWafSolver.probe_challenge",
         probe,
     )
+    monkeypatch.setattr(
+        "app.crawlers.adapters.rabota_md.proxy_pool.SOLVER_AVAILABLE",
+        True,
+    )
     redis = FakeRedis()
     pool = RabotaProxyPool(
         redis,  # type: ignore[arg-type]
@@ -1151,6 +1155,10 @@ async def test_challenged_proxy_with_unreachable_script_is_not_candidate(monkeyp
     monkeypatch.setattr(
         "app.crawlers.adapters.rabota_md.proxy_pool.AwsWafSolver.probe_challenge",
         probe,
+    )
+    monkeypatch.setattr(
+        "app.crawlers.adapters.rabota_md.proxy_pool.SOLVER_AVAILABLE",
+        True,
     )
     redis = FakeRedis()
     pool = RabotaProxyPool(

@@ -211,6 +211,15 @@ async def _prove_free_waf_candidate(
     proof_ok = False
 
     try:
+        from app.crawlers.adapters.rabota_md.waf.solver import (
+            SOLVER_AVAILABLE,
+            warn_solver_unavailable,
+        )
+
+        if not SOLVER_AVAILABLE:
+            warn_solver_unavailable(action="free_proxy_protocol_proof")
+            return
+
         if not force_proof and await watchdog.is_compatible():
             return
 

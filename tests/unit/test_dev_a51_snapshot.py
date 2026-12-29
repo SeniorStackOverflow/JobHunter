@@ -30,7 +30,6 @@ def snapshot_tree(tmp_path, monkeypatch):
         "deploy/container-entrypoint.sh",
         "deploy/dev_a51.py",
         "deploy/dev-a51-native.sh",
-        "deploy/a51-native-launcher.c",
         "scripts/verify_dev_a51.py",
     ):
         (root / name).write_text("build input\n")

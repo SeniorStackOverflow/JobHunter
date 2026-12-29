@@ -414,6 +414,18 @@ restore находятся в `docs/operations.md`.
 - [Обучение на решениях review](docs/review-learning.md)
 - [Развёртывание](docs/deployment.md) и [операции](docs/operations.md)
 
+## Лицензия
+
+Исходный код JobHunter распространяется по лицензии MIT. Полный текст —
+в [`LICENSE`](LICENSE), copyright 2026 Andrei Gomonov.
+
+Сторонние компоненты и исключения перечислены в
+[`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES). Ранее входивший в дерево
+pure-Python AWS WAF solver удалён: у upstream нет лицензии. GPL-2.0 launcher
+для Samsung A51 живёт в репозитории
+[a51-kvm](https://github.com/SeniorStackOverflow/a51-kvm) и в этот MIT-репозиторий
+не входит.
+
 ## Правовые и технические границы
 
 Система не проходит CAPTCHA или авторизацию, не снимает собственные rate limits и

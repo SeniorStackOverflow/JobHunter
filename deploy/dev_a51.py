@@ -120,6 +120,23 @@ def push_root(local: Path, destination: str):
     )
 
 
+def _a51_launcher_source() -> Path:
+    """Return the GPL-2.0 launcher source from a51-kvm, not from this MIT tree."""
+    override = os.environ.get("JOBHUNTER_A51_LAUNCHER_SOURCE", "").strip()
+    candidates = []
+    if override:
+        candidates.append(Path(override))
+    candidates.append(ROOT.parent / "a51-kvm" / "probes" / "docker" / "launcher.c")
+    for path in candidates:
+        if path.is_file():
+            return path
+    raise RuntimeError(
+        "A51 native launcher is GPL-2.0 and is not shipped in JobHunter. "
+        "Build it from https://github.com/SeniorStackOverflow/a51-kvm "
+        "(probes/docker/launcher.c) and set JOBHUNTER_A51_LAUNCHER_SOURCE."
+    )
+
+
 def setup():
     initialize_state()
     connect()
@@ -162,7 +179,7 @@ def setup():
             "-Werror",
             "-o",
             str(launcher),
-            str(ROOT / "deploy/a51-native-launcher.c"),
+            str(_a51_launcher_source()),
         ],
         capture=True,
     )
@@ -270,7 +287,6 @@ def snapshot(*, write=True):
             "deploy/container-entrypoint.sh",
             "deploy/dev_a51.py",
             "deploy/dev-a51-native.sh",
-            "deploy/a51-native-launcher.c",
             "scripts/verify_dev_a51.py",
         )
     )

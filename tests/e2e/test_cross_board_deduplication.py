@@ -46,7 +46,7 @@ async def test_two_board_scans_match_and_send_one_application(
     <a class="employer" href="{mirror}/company/casa">Casa della pizza SRL</a>
     <div class="job-copy">{escape(description)}</div><dd class="where">Кишинёв</dd>
     <dd class="hours">Full-time</dd><dd class="workplace">onsite</dd>
-    <a class="apply-email">casadellapizzahr@gmail.com</a><a class="phone">+37360004589</a></html>'''
+    <a class="apply-email">jobs-horeca@example.test</a><a class="phone">+37360000201</a></html>'''
     routes = default_routes()
     # Isolate the actual Delucru vacancy from unrelated fixture listings.
     primary_listing = '<html><a href="/job/55318">Persoană la spălat vase</a></html>'
@@ -177,7 +177,7 @@ async def test_two_board_scans_match_and_send_one_application(
         ]
         assert await session.scalar(select(func.count(CanonicalJob.id))) == 1
         assert jobs[0].employer_id == jobs[1].employer_id
-        assert {job.public_email for job in jobs} == {"casadellapizzahr@gmail.com"}
+        assert {job.public_email for job in jobs} == {"jobs-horeca@example.test"}
         job_ids = [(job.id, job.canonical_job_id) for job in jobs]
     provider = FakeGmailProvider()
     sender = EmailService(settings, sqlite_session_factory, provider)

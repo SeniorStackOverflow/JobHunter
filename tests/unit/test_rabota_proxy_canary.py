@@ -115,13 +115,10 @@ async def test_waf_canary_uses_proxy_pool_mode_when_enabled(monkeypatch) -> None
     result = await tasks._rabota_md_waf_canary()
 
     assert result == {
-        "outcome": "success",
-        "mode": "proxy_pool",
-        "primary": "success",
-        "pure_solver": "skipped_no_candidate",
+        "outcome": "skipped",
+        "reason": "pure_python_solver_unavailable",
     }
-    assert len(calls) == 1
-    assert calls[0].startswith("Mozilla/5.0")
+    assert calls == []
 
 
 async def test_proxy_reserve_maintenance_warms_before_primary_probe(monkeypatch) -> None:
