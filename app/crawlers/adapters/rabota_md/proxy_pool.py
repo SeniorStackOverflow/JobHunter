@@ -32,7 +32,7 @@ from app.crawlers.adapters.rabota_md.waf.errors import (
     WafUnsupportedChallenge,
 )
 from app.crawlers.adapters.rabota_md.waf.http_client import _ajax_headers
-from app.crawlers.adapters.rabota_md.waf.solver import AwsWafSolver
+from app.crawlers.adapters.rabota_md.waf.solver import SOLVER_AVAILABLE, AwsWafSolver
 from app.observability.metrics import (
     RABOTA_PROXY_EGRESS,
     RABOTA_PROXY_FAILOVER,
@@ -597,6 +597,13 @@ class RabotaProxyPool:
 
                     if status == 202 and action == "challenge":
                         await self._source_event(candidate.source, "network_valid")
+                        if not SOLVER_AVAILABLE:
+                            log.warning(
+                                "rabota_md_waf_solver_unavailable",
+                                action="proxy_challenge_probe",
+                                proxy=endpoint.identity,
+                            )
+                            return
                         parsed = urlsplit(self._target_url)
                         origin = urlunsplit((parsed.scheme, parsed.netloc, "", "", ""))
                         probe = AwsWafSolver(

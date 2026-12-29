@@ -199,7 +199,7 @@ class EnvTokenBackend:
 
 
 class PurePythonSolverBackend:
-    """Primary backend: the vendored pure-Python AwsWafSolver."""
+    """Primary backend: pure-Python AWS WAF solver, if this distribution ships one."""
 
     def __init__(
         self,
@@ -214,6 +214,14 @@ class PurePythonSolverBackend:
         self._watchdog = watchdog
 
     async def mint(self) -> MintedWafToken:
+        from app.crawlers.adapters.rabota_md.waf.solver import (
+            SOLVER_AVAILABLE,
+            warn_solver_unavailable,
+        )
+
+        if not SOLVER_AVAILABLE:
+            warn_solver_unavailable(action="token_mint")
+            raise WafSolveFailed("pure-Python AWS WAF solver is unavailable in this distribution")
         if self._watchdog is not None:
             await self._watchdog.load()
             WAF_SOLVER_COMPATIBILITY.set(1 if self._watchdog.compatible else 0)

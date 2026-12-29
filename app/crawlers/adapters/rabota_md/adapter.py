@@ -11,6 +11,7 @@ from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 import httpx
+import structlog
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from selectolax.parser import HTMLParser
 
@@ -21,6 +22,7 @@ from app.crawlers.adapters.rabota_md.errors import (
     RabotaMdParseError,
     RabotaMdTemporaryError,
 )
+from app.crawlers.adapters.rabota_md.waf.errors import WafError
 from app.crawlers.browser import (
     AWS_WAF_BROWSER_ALLOWED_DOMAINS,
     BrowserNavigationError,
@@ -43,6 +45,8 @@ from app.models.entities import JobSource
 from app.models.enums import JobStatus
 from app.security.ssrf import Resolver
 from app.settings import get_settings
+
+log = structlog.get_logger()
 
 _SUPPORTED_LOCALES = ("ru", "ro")
 _JOB_PATH_RE = re.compile(
@@ -1007,10 +1011,23 @@ class RabotaMdAdapter:
         await self._ensure_access()
         candidate = self._require_public_url(url)
         fragment_fetch = getattr(self._http, "post_html_fragment", None)
-        if _CATEGORY_PAGE_PATH_RE.match(urlsplit(candidate).path) and fragment_fetch is not None:
-            response = cast(httpx.Response, await fragment_fetch(candidate))
-        else:
-            response = await self._http.get(candidate)
+        try:
+            if (
+                _CATEGORY_PAGE_PATH_RE.match(urlsplit(candidate).path)
+                and fragment_fetch is not None
+            ):
+                response = cast(httpx.Response, await fragment_fetch(candidate))
+            else:
+                response = await self._http.get(candidate)
+        except WafError as exc:
+            log.warning(
+                "rabota_md_waf_request_skipped",
+                error_type=type(exc).__name__,
+                url=candidate,
+            )
+            raise RabotaMdDegradedError(
+                f"Rabota.md WAF handling unavailable ({type(exc).__name__}) for {url}"
+            ) from exc
         self._require_public_url(str(response.url))
         return response
 

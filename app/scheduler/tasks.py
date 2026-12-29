@@ -1535,6 +1535,16 @@ async def _rabota_md_waf_canary() -> dict[str, str]:
         WAF_SOLVER_CANARY.labels(outcome="skipped").inc()
         return {"outcome": "skipped", "reason": "waf_http_not_enabled"}
 
+    from app.crawlers.adapters.rabota_md.waf.solver import SOLVER_AVAILABLE
+
+    if not SOLVER_AVAILABLE:
+        WAF_SOLVER_CANARY.labels(outcome="skipped").inc()
+        logger.warning(
+            "rabota_md_waf_canary_skipped",
+            reason="pure_python_solver_unavailable",
+        )
+        return {"outcome": "skipped", "reason": "pure_python_solver_unavailable"}
+
     configured = source.configuration.get("source", source.configuration)
     raw_config = configured if isinstance(configured, dict) else {}
     configured_ua = raw_config.get("user_agent")

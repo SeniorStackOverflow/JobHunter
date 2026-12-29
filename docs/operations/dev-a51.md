@@ -58,13 +58,13 @@ starts the relay. If no Docker daemon exists, it uses the owned corrected
 launcher; it refuses to replace/restart an existing unready daemon.
 The existing Docker binaries, ext4 storage and uplink come from a51-kvm. Its
 original chroot-only launcher allowed `docker exec`/healthchecks to enter the
-Android enclosing root instead of the container root. JobHunter's standalone
-`deploy/a51-native-launcher.c` derives from upstream commit
-`ac9f151387808a836b684972e3a3af323641110b` (GPL-2.0-only) and corrects the
-private mount namespace root before starting the same native daemon. A native
-ARM64 static build uses `aarch64-linux-gnu-gcc`; install that cross-compiler on
-the DEV workstation before setup. The original a51-kvm launcher/scripts are
-preserved. The correction was applied only after stopping the two JobHunter
+Android enclosing root instead of the container root. The GPL-2.0 launcher is
+not shipped in this MIT repository. Build it from
+[SeniorStackOverflow/a51-kvm](https://github.com/SeniorStackOverflow/a51-kvm)
+(`probes/docker/launcher.c`) and set `JOBHUNTER_A51_LAUNCHER_SOURCE` to that
+file, or place an `a51-kvm` checkout next to this repository. A native ARM64
+static build uses `aarch64-linux-gnu-gcc`; install that cross-compiler on the
+DEV workstation before setup. The correction was applied only after stopping the two JobHunter
 containers and verifying there were no unrelated running Docker workloads.
 Every setup now requires an actual read-only, network-disabled Alpine container
 whose `docker exec` sees its own Linux root and PID1, and cannot see Android's

@@ -263,7 +263,7 @@ async def test_normalize_job_it_domain() -> None:
     assert job.workplace_type == "remote"
     assert job.employment_type == "full-time"
     assert job.no_experience is True
-    assert job.public_email == "radu.cibotaru@fxbits.io"
+    assert job.public_email == "jobs@example.test"
     assert "este@delucru.md" not in job.public_emails
     assert "+37379008345" not in job.public_phones
     assert job.application_url == "https://www.delucru.md/jobs/click/88409"
@@ -285,9 +285,9 @@ async def test_normalize_job_horeca_districts_and_phones() -> None:
     assert set(job.raw_metadata.get("districts", [])) == {"Botanica", "Centru"}
     assert job.workplace_type == "onsite"
     # Unmasked phone span + tel link
-    assert "+37360004589" in job.public_phones
-    assert "+37369981984" in job.public_phones
-    assert job.public_email == "casadellapizzahr@gmail.com"
+    assert "+37360000201" in job.public_phones
+    assert "+37360000202" in job.public_phones
+    assert job.public_email == "jobs-horeca@example.test"
 
 
 @pytest.mark.asyncio
@@ -321,8 +321,8 @@ async def test_top_angajator_badge_trap_avoidance() -> None:
     assert job.company == "Supermarket Nr1"
     assert job.raw_metadata.get("company_id") == "14733"
     assert job.schedule == "În ture"
-    assert "+37379808019" in job.public_phones
-    assert job.public_email == "iustina.gavrilenco@nr1.md"
+    assert "+37360000301" in job.public_phones
+    assert job.public_email == "jobs-market@example.test"
 
 
 @pytest.mark.asyncio
@@ -460,8 +460,8 @@ async def test_material_content_changes_invalidate_hash(
 async def test_contacts_order_does_not_invalidate_content_hash() -> None:
     adapter = DelucruMdAdapter(adapter_config(), client=FixtureFetcher())
     html = fixture("job_88409_it.html")
-    first = '<a href="mailto:aaa@fxbits.io">aaa@fxbits.io</a>'
-    second = '<a href="mailto:zzz@fxbits.io">zzz@fxbits.io</a>'
+    first = '<a href="mailto:aaa@example.test">aaa@example.test</a>'
+    second = '<a href="mailto:zzz@example.test">zzz@example.test</a>'
     a = await adapter.normalize_job(
         raw_job(html.replace('<div id="contacts">', f'<div id="contacts">{first}{second}'))
     )

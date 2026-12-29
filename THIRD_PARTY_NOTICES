@@ -1,0 +1,33 @@
+# Third-party notices
+
+JobHunter is licensed under the MIT License. See `LICENSE`.
+
+## Removed AWS WAF solver
+
+The repository previously vendored a pure-Python AWS WAF solver derived from:
+
+- https://github.com/Switch3301/Aws-Waf-Solver
+- commit `fed489c54fe2eb10a6dfac5b4d4c5dfcb06b8808`
+
+That upstream tree has no LICENSE or NOTICE file. The vendored solver, crypto,
+fingerprint, metrics, and WebGL tables were removed. Rabota.md `waf_http`
+transport now skips pure-Python challenge solving with a warning. Browser
+fallback and an operator-provided `JOBHUNTER_RABOTA_MD_WAF_TOKEN` remain
+available.
+
+## A51 native launcher
+
+The GPL-2.0 Samsung A51 Docker launcher is not part of this MIT-licensed tree.
+It belongs to:
+
+- https://github.com/SeniorStackOverflow/a51-kvm
+- `probes/docker/launcher.c`
+- SPDX: GPL-2.0-only
+
+A51 DEV setup builds that launcher from an external checkout. See
+`docs/operations/dev-a51.md`.
+
+## Python dependencies
+
+Runtime and development dependencies are installed from PyPI and keep their
+own licenses. See `pyproject.toml` and `uv.lock`.
